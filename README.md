@@ -1,6 +1,6 @@
 # Parking Lot
 
-Jakarta EE 10 / Java 21 web application based on the supplied Parking Lot lessons through section 5.
+Jakarta EE 10 / Java 21 web application based on the supplied Parking Lot lessons through section 6.
 
 ## What is implemented
 
@@ -9,10 +9,10 @@ Jakarta EE 10 / Java 21 web application based on the supplied Parking Lot lesson
 - Add and edit forms for cars, with owner selection and client-side and server-side validation.
 - Multi-select deletion of cars from the Cars page.
 - The requested count of 10 free spots on the Cars page.
-- JPA `User` and `Car` entities with required fields, unique values, and a required owner relationship.
+- JPA `User`, `Car`, and `UserGroup` entities, with a required owner relationship for cars.
 - JTA persistence unit bound to `jdbc/ParkingLotResource`, with EclipseLink schema creation/extension triggered at application startup.
-
-The Login link is a placeholder for a later lesson; authentication is not implemented by the supplied lessons.
+- GlassFish form login and logout, with separate read and write roles for Cars and Users.
+- Protected Add User form that saves the account, its password hash, and group memberships.
 
 ## Build
 
@@ -45,9 +45,14 @@ The deployable file is `build/libs/ParkingLot-1.0-SNAPSHOT.war`.
 
    Ping the pool. The tutorial pairs `javax.sql.XADataSource` with `MysqlDataSource`; `MysqlXADataSource` is the class that implements the selected XA interface.
 4. Create a JDBC resource named `jdbc/ParkingLotResource` using `ParkingLotConnectionPool`.
-5. Deploy the WAR from IntelliJ or the GlassFish admin console. Open `/ParkingLot-1.0-SNAPSHOT/`, `/ParkingLot-1.0-SNAPSHOT/about.jsp`, and `/ParkingLot-1.0-SNAPSHOT/Cars`.
-6. Run `database/lab4-data.sql` in MySQL Workbench to insert the lesson 4 sample user and two cars. Open `/ParkingLot-1.0-SNAPSHOT/Cars` and `/ParkingLot-1.0-SNAPSHOT/Users` to see the database records.
-7. On `/ParkingLot-1.0-SNAPSHOT/Cars`, use **Add Car** to create a car, **Edit Car** to change it, or select one or more rows and use **Delete Cars**. Each car requires a unique license plate and parking spot and an existing owner.
+5. In GlassFish, create the application JDBC realm. From the GlassFish `bin` directory, run:
+
+   ```powershell
+   .\asadmin.bat create-auth-realm --classname com.sun.enterprise.security.ee.authentication.glassfish.jdbc.JDBCRealm --property 'jaas-context=jdbcRealm:datasource-jndi=jdbc/ParkingLotResource:user-table=users:user-name-column=username:password-column=password:group-table=usergroups:group-table-user-name-column=username:group-name-column=usergroup:digest-algorithm=SHA-256:encoding=Hex:charset=UTF-8' jdbcRealmParkingLot
+   ```
+
+6. Deploy the WAR from IntelliJ or the GlassFish admin console. For local sample data, run `database/lab4-data.sql`, followed by `database/lab6-data.sql`. The second script gives the sample `admin` all four roles and sets its password to `admin` if the password was unset. Use this account only for the local tutorial.
+7. Open `/ParkingLot-1.0-SNAPSHOT/` and choose **Login**. Users with `READ_CARS` or `READ_USERS` can see the corresponding lists. `WRITE_CARS` enables adding, editing, and deleting cars, and `WRITE_USERS` enables **Add User**. Sign out and back in after changing a user's groups in MySQL.
 
 The lesson 4 SQL example uses column names that differ from this project's entity mappings. `database/lab4-data.sql` uses the actual `license_plate`, `parking_spot`, and `owner` columns and can be run more than once.
 

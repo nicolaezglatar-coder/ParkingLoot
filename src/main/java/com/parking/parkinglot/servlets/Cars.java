@@ -1,8 +1,12 @@
 package com.parking.parkinglot.servlets;
 
+import com.parking.parkinglot.common.UserRoles;
 import com.parking.parkinglot.ejb.CarsBean;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.HttpConstraint;
+import jakarta.servlet.annotation.HttpMethodConstraint;
+import jakarta.servlet.annotation.ServletSecurity;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @WebServlet(name = "carsServlet", value = "/Cars")
+@ServletSecurity(value = @HttpConstraint(rolesAllowed = UserRoles.READ_CARS),
+        httpMethodConstraints = @HttpMethodConstraint(value = "POST", rolesAllowed = UserRoles.WRITE_CARS))
 public class Cars extends HttpServlet {
     @Inject
     private CarsBean carsBean;
@@ -44,6 +50,7 @@ public class Cars extends HttpServlet {
             }
             carsBean.deleteCarsByIds(carIds);
         }
-        response.sendRedirect(request.getContextPath() + "/Cars");
+        String destination = request.isUserInRole(UserRoles.READ_CARS) ? "/Cars" : "/";
+        response.sendRedirect(request.getContextPath() + destination);
     }
 }

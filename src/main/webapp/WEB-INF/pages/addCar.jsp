@@ -40,7 +40,8 @@
                         </div>
                         <div class="d-flex gap-2">
                             <button class="btn btn-primary btn-lg" type="submit">Save</button>
-                            <a class="btn btn-outline-secondary btn-lg" href="${pageContext.request.contextPath}/Cars">Cancel</a>
+                            <a class="btn btn-outline-secondary btn-lg"
+                               href="${pageContext.request.contextPath}${pageContext.request.isUserInRole('READ_CARS') ? '/Cars' : '/'}">Cancel</a>
                         </div>
                     </form>
                 </div>

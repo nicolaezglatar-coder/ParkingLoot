@@ -6,6 +6,11 @@
         <p class="text-uppercase text-primary fw-semibold small mb-2">Conturi înregistrate</p>
         <h1 class="display-6 fw-bold mb-0">Users</h1>
     </div>
+    <c:if test="${pageContext.request.isUserInRole('WRITE_USERS')}">
+        <div class="mb-3">
+            <a class="btn btn-primary btn-lg" href="${pageContext.request.contextPath}/AddUser">Add User</a>
+        </div>
+    </c:if>
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
